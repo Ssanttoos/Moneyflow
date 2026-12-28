@@ -41,5 +41,5 @@ export function FinanceProvider({ children }) {
     return { ...d, paid, left, status: left === 0 ? 'Quitada' : paid > 0 ? 'Parcialmente paga' : 'Pendente' };
   });
 
-  return <Ctx.Provider value={{ txs: data.txs, debts, upsert, remove }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ txs: data.txs, debts, goals: data.goals, upsert, remove }}>{children}</Ctx.Provider>;
 }
