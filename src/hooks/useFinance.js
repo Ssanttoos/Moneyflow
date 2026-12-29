@@ -16,7 +16,7 @@ export function FinanceProvider({ children }) {
     try {
       await save(next);
       setData(next);
-      Alert.alert('Pronto', msg);
+      if (msg) Alert.alert('Pronto', msg);
     } catch {
       Alert.alert('Erro', 'Não foi possível salvar.');
     }
@@ -41,5 +41,5 @@ export function FinanceProvider({ children }) {
     return { ...d, paid, left, status: left === 0 ? 'Quitada' : paid > 0 ? 'Parcialmente paga' : 'Pendente' };
   });
 
-  return <Ctx.Provider value={{ txs: data.txs, debts, goals: data.goals, upsert, remove }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ txs: data.txs, debts, goals: data.goals, upsert, remove, settings: data.settings, saveSettings: (settings) => commit({ ...data, settings: { ...data.settings, ...settings } }) }}>{children}</Ctx.Provider>;
 }

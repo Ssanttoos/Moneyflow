@@ -1,17 +1,20 @@
-import { useState } from 'react';
-import { Alert, FlatList, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert, FlatList, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useFinance } from '../hooks/useFinance';
-import { Button, FormModal, confirmDelete, money, fromCents, toCents, toISO, showDate, today } from '../components/ui';
+import { Text, Button, Chips, FormModal, ICONS, confirmDelete, money, fromCents, toCents, toISO, showDate, today, monthKey } from '../components/ui';
 import { C, s } from '../styles/theme';
-
 const CATS = {
   Receita: ['Salário', 'Freelance', 'Investimentos', 'Vendas', 'Outros'],
   Despesa: ['Alimentação', 'Transporte', 'Moradia', 'Saúde', 'Educação', 'Lazer', 'Assinaturas', 'Compras', 'Outros'],
 };
 
-export default function MovimentacoesScreen() {
+export default function MovimentacoesScreen({ route, navigation }) {
   const { txs, upsert, remove } = useFinance();
   const [form, setForm] = useState(null);
+  const [period, setPeriod] = useState('Tudo');
+  const [type, setType] = useState('Todos');
+  const [category, setCategory] = useState('Todas');
 
   const open = (type, t) => setForm(t
     ? { ...t, amount: fromCents(t.amount), date: showDate(t.date) }
@@ -26,27 +29,53 @@ export default function MovimentacoesScreen() {
     setForm(null);
   }
 
+  // atalhos da tela inicial
+  useEffect(() => {
+    if (!route.params?.add) return;
+    open(route.params.add);
+    navigation.setParams({ add: undefined });
+  }, [route.params?.add]);
+
+  const months = { 'Este mês': monthKey(), 'Mês anterior': monthKey(-1) };
+  const list = txs
+    .filter((x) => (period === 'Tudo' || x.date.startsWith(months[period])) && (type === 'Todos' || x.type === type) && (category === 'Todas' || x.category === category))
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  const repeat = ({ id, date, ...x }) => open(x.type, { ...x, date: today() });
+  const link = (label, color, onPress) => <Text style={{ color, paddingVertical: 4 }} onPress={onPress}>{label}</Text>;
+
   return (
     <View style={s.screen}>
       <FlatList
         contentContainerStyle={s.content}
-        data={[...txs].sort((a, b) => b.date.localeCompare(a.date))}
+        data={list}
         keyExtractor={(t) => t.id}
-        ListHeaderComponent={<View style={{ gap: 8 }}>
+        ListHeaderComponent={<View style={{ gap: 12 }}>
           <Button label="Adicionar receita" onPress={() => open('Receita')} />
-          <Button label="Adicionar despesa" color={C.dark} onPress={() => open('Despesa')} />
+          <Button label="Adicionar despesa" color={C.red} onPress={() => open('Despesa')} />
+          <Chips options={['Tudo', 'Este mês', 'Mês anterior']} value={period} onChange={setPeriod} />
+          <Chips options={['Todos', 'Receita', 'Despesa']} value={type} onChange={setType} />
+          <Chips options={['Todas', ...new Set(txs.map((x) => x.category))]} value={category} onChange={setCategory} />
         </View>}
-        ListEmptyComponent={<Text style={s.muted}>Nenhuma movimentação ainda.</Text>}
+        ListFooterComponent={list.length ? <View style={[s.row, { borderTopWidth: 4, borderColor: C.text, paddingTop: 8 }]}>
+          <Text style={s.title}>Total do filtro</Text>
+          <Text style={s.title}>{money(list.reduce((a, x) => a + (x.type === 'Receita' ? x.amount : -x.amount), 0))}</Text>
+        </View> : null}
+        ListEmptyComponent={<Text style={s.muted}>Nenhuma movimentação encontrada.</Text>}
         renderItem={({ item: t }) => (
           <View style={s.card}>
             <View style={s.row}>
-              <Text style={s.title}>{t.description}</Text>
-              <Text style={{ color: t.type === 'Receita' ? C.green : C.red }}>{money(t.amount)}</Text>
+              <Ionicons name={ICONS[t.category] || 'ellipsis-horizontal'} size={18} color={C.text} />
+              <View style={{ flex: 1 }}>
+                <Text style={s.title} numberOfLines={1}>{t.description}</Text>
+                <Text style={s.muted}>{t.category}, {showDate(t.date)}</Text>
+              </View>
+              <Text style={{ color: t.type === 'Receita' ? C.green : C.red, fontWeight: '700' }}>{money(t.amount)}</Text>
             </View>
-            <Text style={s.muted}>{t.category}, {showDate(t.date)}</Text>
             <View style={s.row}>
-              {t.debtId ? <Text style={s.muted}>Pagamento de dívida</Text> : <Text style={{ color: C.green }} onPress={() => open(t.type, t)}>Editar</Text>}
-              <Text style={{ color: C.red }} onPress={() => confirmDelete(() => remove('txs', t.id))}>Excluir</Text>
+              {t.debtId ? <Text style={s.muted}>Pagamento de dívida</Text> : link('Editar', C.green, () => open(t.type, t))}
+              {!t.debtId && link('Repetir', C.blue, () => repeat(t))}
+              {link('Excluir', C.red, () => confirmDelete(() => remove('txs', t.id)))}
             </View>
           </View>
         )}

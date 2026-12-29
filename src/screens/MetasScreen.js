@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Alert, FlatList, Text, View } from 'react-native';
+import { Alert, FlatList, View } from 'react-native';
 import { useFinance } from '../hooks/useFinance';
-import { Button, FormModal, confirmDelete, money, fromCents, toCents, toISO, showDate, today } from '../components/ui';
+import { Text, Button, FormModal, confirmDelete, money, fromCents, toCents, toISO, showDate, today } from '../components/ui';
 import { C, s } from '../styles/theme';
 
 // média do que sobra por mês: até 3 meses anteriores com registros.
@@ -88,13 +88,13 @@ export default function MetasScreen() {
         data={items}
         keyExtractor={(g) => g.id}
         ListHeaderComponent={<View style={{ gap: 12 }}>
-          <View style={[s.card, { backgroundColor: C.dark }]}>
-            <Text style={{ color: C.line }}>Sobra média por mês</Text>
-            <Text style={{ color: C.white, fontSize: 28, fontWeight: '700' }}>{money(avg)}</Text>
-            <Text style={{ color: C.line, fontSize: 13 }}>
+          <View style={s.card}>
+            <Text style={{ color: C.muted }}>Sobra média por mês</Text>
+            <Text style={{ color: C.green, fontSize: 28, fontWeight: '700' }}>{money(avg)}</Text>
+            <Text style={{ color: C.muted, fontSize: 13 }}>
               {!count ? 'Cadastre receitas e despesas para calcular.' : partial ? 'Estimativa inicial, baseada só no mês atual.' : `Média de ${plural(count)} com registros.`}
             </Text>
-            {owed > 0 && <Text style={{ color: C.line, fontSize: 13 }}>Antes das metas, considera {money(owed)} em dívidas a pagar.</Text>}
+            {owed > 0 && <Text style={{ color: C.muted, fontSize: 13 }}>Antes das metas, considera {money(owed)} em dívidas a pagar.</Text>}
           </View>
           <Button label="Criar meta" onPress={() => open()} />
         </View>}
@@ -104,9 +104,10 @@ export default function MetasScreen() {
             <Text style={s.title}>{g.name}</Text>
             <Text style={s.muted}>{g.deadline ? `Prazo: ${showDate(g.deadline)}` : 'Sem prazo'}</Text>
             <Text>{money(g.saved)} de {money(g.target)}</Text>
-            <View style={{ height: 8, borderRadius: 4, backgroundColor: C.line }}>
-              <View style={{ height: 8, borderRadius: 4, backgroundColor: g.result.color, width: `${Math.min((g.saved / g.target) * 100, 100)}%` }} />
+            <View style={{ flexDirection: 'row', gap: 3 }}>
+              {Array.from({ length: 10 }, (_, i) => <View key={i} style={{ flex: 1, height: 20, borderWidth: 1.5, borderColor: C.text, backgroundColor: i < Math.floor((g.saved / g.target) * 10) ? C.mark : C.bg }} />)}
             </View>
+            <Text style={s.muted}>{Math.min(Math.floor((g.saved / g.target) * 100), 100)}% guardado</Text>
             {g.result.lines.map((l) => <Text key={l}>{l}</Text>)}
             <View style={s.row}>
               <Text style={{ color: C.green }} onPress={() => open(g)}>Editar</Text>

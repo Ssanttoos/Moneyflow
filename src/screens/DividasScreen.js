@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Alert, FlatList, Text, View } from 'react-native';
+import { Alert, FlatList, View } from 'react-native';
 import { useFinance } from '../hooks/useFinance';
-import { Button, FormModal, confirmDelete, money, fromCents, toCents, toISO, showDate, today } from '../components/ui';
+import { Text, Button, FormModal, confirmDelete, money, fromCents, toCents, toISO, showDate, today } from '../components/ui';
 import { C, s } from '../styles/theme';
 
 export default function DividasScreen() {
@@ -49,7 +49,7 @@ export default function DividasScreen() {
               <Text style={s.title}>{d.name}</Text>
               <Text style={s.muted}>{d.creditor}, vence em {showDate(d.due)}</Text>
               <Text>Total {money(d.total)} | Pago {money(d.paid)} | Resta {money(d.left)}</Text>
-              <Text style={{ color: late ? C.red : C.dark }}>{d.status}{late ? ' (atrasada)' : near ? ' (vence em breve)' : ''}</Text>
+              <Text style={{ color: late ? C.red : C.text }}>{d.status}{late ? ' (atrasada)' : near ? ' (vence em breve)' : ''}</Text>
               {!!d.note && <Text style={s.muted}>{d.note}</Text>}
               {d.left > 0 && <Button label="Pagar (parcial ou total)" onPress={() => setPay(d)} />}
               <View style={s.row}>

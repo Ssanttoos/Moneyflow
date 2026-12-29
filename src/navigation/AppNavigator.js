@@ -1,26 +1,26 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Ionicons } from '@expo/vector-icons';
 import Dashboard from '../screens/DashboardScreen';
 import Movimentacoes from '../screens/MovimentacoesScreen';
-import Dividas from '../screens/DividasScreen';
-import Metas from '../screens/MetasScreen';
-import { C } from '../styles/theme';
+import Carteira from '../screens/CarteiraScreen';
+import Relatorios from '../screens/RelatoriosScreen';
+import Perfil from '../screens/PerfilScreen';
+import PageFlip from '../components/PageFlip';
+import PostItBar from '../components/PostItBar';
+import { C, F } from '../styles/theme';
 
 const Tab = createBottomTabNavigator();
-const icons = { Início: 'home', Movimentações: 'swap-vertical', Dívidas: 'receipt', Metas: 'flag' };
+const screens = { Início: Dashboard, Movimentações: Movimentacoes, Carteira, Relatórios: Relatorios, Perfil };
+// criado fora do componente para as telas não serem remontadas
+const pages = Object.entries(screens).map(([name, Screen]) => [name, (props) => <PageFlip><Screen {...props} /></PageFlip>]);
 
 export default function AppNavigator() {
   return (
-    <Tab.Navigator screenOptions={({ route }) => ({
-      tabBarIcon: ({ color, size }) => <Ionicons name={icons[route.name]} color={color} size={size} />,
-      tabBarActiveTintColor: C.green,
-      headerStyle: { backgroundColor: C.dark },
-      headerTintColor: C.white,
-    })}>
-      <Tab.Screen name="Início" component={Dashboard} />
-      <Tab.Screen name="Movimentações" component={Movimentacoes} />
-      <Tab.Screen name="Dívidas" component={Dividas} />
-      <Tab.Screen name="Metas" component={Metas} />
+    <Tab.Navigator tabBar={(props) => <PostItBar {...props} />} screenOptions={{
+      headerStyle: { backgroundColor: C.bg },
+      headerTintColor: C.text,
+      headerTitleStyle: { fontFamily: F.serif },
+    }}>
+      {pages.map(([name, component]) => <Tab.Screen key={name} name={name} component={component} />)}
     </Tab.Navigator>
   );
 }
